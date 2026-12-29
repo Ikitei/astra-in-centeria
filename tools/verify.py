@@ -63,6 +63,7 @@ with ZipFile(root / "astra-gi.zip") as bundle, ZipFile(root / "foundation/astra-
         assert pack["version"] == version and pack["uid"] == identity+"/moves"
         assert len(spec["clips"]) == len(spec["states"]) == 17
         assert files(moves) == {"animpack.toml","astrachar.json"} | {c["file"] for c in spec["clips"]}
+        assert all((i.external_attr >> 16) & 0o170000 == 0o100000 for i in moves.infolist())
         assert moves.namelist()[-1] == "astrachar.json"
         content = data["integration"]["content"][0]
         assert content["path"]=="packs/moves.astrapack" and content["kind"]=="animations" and content["licence"]=="MIT"

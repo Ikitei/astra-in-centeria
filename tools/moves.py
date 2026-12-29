@@ -245,13 +245,19 @@ def clip(name,seconds):
     return struct.pack("<4sIII4s",b"glTF",2,28+len(raw)+len(data),len(raw),b"JSON")+raw+struct.pack("<I4s",len(data),b"BIN\0")+data
 
 durations=dict(tiny=1.04,short=1.0,tiny_loaded=1.04,short_loaded=1.0,hold=2.0,idle=3.6,guard=1.6,walk=.96,run=.66,turn=.42,turn_loaded=.42,pickup=.55,carry=.96,hurry=.66,offer=.62,cast=.46,victory=1.15)
+def regular_file(name):
+    entry=ZipInfo(name)
+    entry.create_system=3
+    entry.external_attr=0o100644 << 16
+    return entry
+
 if __name__=="__main__":
     out=Path(sys.argv[1])
     out.parent.mkdir(parents=True,exist_ok=True)
     game="cinderia-companion.cinderia"
     lines=['[animpack]','name = "Cinderia • Ember Waltz"','kind = "vrm"',
            f'uid = "{game}/moves"',f'owner = "integration:{game}"',f'games = ["{game}"]',
-           'version = "0.2.8"','','[parameters]']
+           'version = "0.2.9"','','[parameters]']
     for key in ["in_battle","assisting","fetching","carrying","airborne",*["ci_"+n for n in durations]]:
         lines.append(f'{key} = {{type="bool", default=false}}')
     lines.append('speed = {type="float", default=0.0}')
@@ -260,11 +266,11 @@ if __name__=="__main__":
             key="ci_"+name
             loop=str(name in small_steps or name in ("idle","guard","walk","run","carry","hurry","turn","turn_loaded")).lower()
             path=f"clips/{name}.vrma"
-            z.writestr(ZipInfo(path),clip(name,d))
+            z.writestr(regular_file(path),clip(name,d))
             lines += ["","[[clips]]",f'name = "{key}"',f'file = "{path}"',f'loop = {loop}',"fade = 0.035" if name=="cast" else "fade = 0.055" if name.startswith("turn") else "fade = 0.14" if name in ("carry","hurry","offer") else "fade = 0.09",
                       f"[states.{key}]",f'clip = "{key}"',f"[[states.{key}.transitions]]",
                       f'when = ["!{key}"]','to = "@default"',"[[any]]",f'id = "{key}-on"',f'when = ["{key}"]',f'to = "{key}"']
-        z.writestr(ZipInfo("animpack.toml"),"\n".join(lines)+"\n")
+        z.writestr(regular_file("animpack.toml"),"\n".join(lines)+"\n")
 
         # Catalogue bundle index is the last entry, excluding itself.
         index = {}
@@ -273,4 +279,4 @@ if __name__=="__main__":
             index[filename] = dict(size=len(data),sha256="sha256:"+hashlib.sha256(data).hexdigest())
         manifest = dict(format="astra.animpack",format_version=1,schema=5,kind="vrm",
                         generator="AstraCinderia/tools/moves.py",files=index)
-        z.writestr(ZipInfo("astrachar.json"),json.dumps(manifest,sort_keys=True))
+        z.writestr(regular_file("astrachar.json"),json.dumps(manifest,sort_keys=True))

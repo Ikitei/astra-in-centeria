@@ -3,7 +3,7 @@ schema = 1
 [integration]
 id = "cinderia-companion.cinderia"
 name = "Astra for Cinderia"
-version = "0.2.8"
+version = "0.2.9"
 authors = ["Ikitei"]
 license = "MIT"
 repo = "https://github.com/Ikitei/astra-in-centeria"
