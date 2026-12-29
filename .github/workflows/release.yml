@@ -67,7 +67,6 @@ jobs:
           chmod +x "$probe"
           "$probe" check astra-gi.zip --provenance community --foundation foundation/astra-gi.zip
 
-
       - name: List astra-gi.zip's entries, and its SHA-256
         run: |
           unzip -l astra-gi.zip
@@ -82,4 +81,6 @@ jobs:
       - name: Attach astra-gi.zip to the release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
+          name: astra in centeria ${{ github.ref_name }}
+          body_path: RELEASE.md
           files: astra-gi.zip

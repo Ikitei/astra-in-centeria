@@ -4,9 +4,9 @@ schema = 1
 id = "cinderia-companion.cinderia"
 name = "Astra for Cinderia"
 version = "0.1.2"
-authors = ["cinderia-companion"]
+authors = ["ggg227325-web"]
 license = "MIT"
-repo = "https://github.com/cinderia-companion/AstraCinderia"
+repo = "https://github.com/ggg227325-web/astra-in-centeria"
 
 [integration.loader]
 proxies = ["winhttp.dll"]
