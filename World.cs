@@ -44,10 +44,12 @@ namespace AstraCinderia
             return cam && cam.isActiveAndEnabled && !cam.targetTexture ? cam : Camera.main;
         }
 
+        public static bool ChangingRoom => Game.Static<object>("进入下一关中") is true;
+
         public static PlayerInfo? Locate(Camera camera)
         {
             var p = Player;
-            if (!Living(p) || Game.Static<object>("进入下一关中") is true) return null;
+            if (!Living(p) || ChangingRoom) return null;
             var t = p.transform;
             return new PlayerInfo { Feet = t.position, Forward = Horizontal(t.forward).normalized,
                 Root = p.gameObject, Grounded = true, Height = 0f };
@@ -133,14 +135,11 @@ namespace AstraCinderia
         }
 
         static readonly GameType Supply = GameType.Find("物资");
-        static readonly GameType Coin = GameType.Find("钱");
         static readonly GameType Shard = GameType.Find("道具碎片");
         static readonly Member<bool> Collected = Supply.Member<bool>("已捡");
         static readonly Member<bool> Toss = Supply.Member<bool>("定点抛射中");
         static readonly Member<float> Age = Supply.Member<float>("timer");
-        static readonly Member<bool> CoinFx = Coin.Member<bool>("只表现不结算");
         static readonly Member<bool> ShardFx = Shard.Member<bool>("只表现不结算");
-        static readonly Member<bool> CoinOther = Coin.Member<bool>("不找主角");
         static readonly Member<bool> ShardOther = Shard.Member<bool>("不找主角");
         static readonly MethodInfo Hit = Supply.ClrType?.GetMethod("Hit", Type.EmptyTypes);
         public static IList Resources => Supply.Static<IList>("所有物资");
@@ -149,8 +148,6 @@ namespace AstraCinderia
         {
             if (!item || !item.isActiveAndEnabled || Collected.Get(item, true)
                 || Toss.Get(item, true) || Age.Get(item) < 0.18f || Hit == null) return false;
-            if (item.GetType() == Coin.ClrType)
-                return !CoinFx.Get(item, true) && !CoinOther.Get(item, true);
             if (item.GetType() == Shard.ClrType)
                 return !ShardFx.Get(item, true) && !ShardOther.Get(item, true);
             return Kind(item) == "Rogue.Items.书页" || Kind(item) == "Rogue.Items.蜡烛"

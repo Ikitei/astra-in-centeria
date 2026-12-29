@@ -3,7 +3,7 @@ schema = 1
 [integration]
 id = "cinderia-companion.cinderia"
 name = "Astra for Cinderia"
-version = "0.1.3"
+version = "0.2.7"
 authors = ["Ikitei"]
 license = "MIT"
 repo = "https://github.com/Ikitei/astra-in-centeria"
@@ -54,3 +54,7 @@ args = ["--doorstop-enabled", "true",
 file = "${profile}/BepInEx/config/astra.unity-foundation.cfg"
 section = "Connection"
 set = { Port = "${bridge_port}", Token = "${bridge_token}" }
+
+[[files]]
+from = "packs/moves.astrapack"
+to = "${astra_pack_inbox}/"

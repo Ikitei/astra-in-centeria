@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace AstraCinderia
 {
-    // A brief cyan tracer projected from the two world points. No custom shaders or game assets.
+    // An ink-edged streak and a four-point flare in the camera plane.
     internal sealed class Spark
     {
         Camera camera;
@@ -39,10 +39,25 @@ namespace AstraCinderia
                 float end = Mathf.Min(1, t * 4) * d.magnitude;
                 float start = t * t * d.magnitude;
                 float width = Mathf.Max(1.2f, Screen.height / 600f);
-                var light = gold ? new Color(1f, 0.78f, 0.28f, 1 - t) : new Color(0.34f, 0.95f, 1, 1 - t);
-                Stroke(pivot, start, end, 4 * width, light * new Color(1, 1, 1, 0.28f));
+                var light = gold ? new Color(1f, 0.78f, 0.28f, 1 - t) : new Color(0.38f, 0.91f, 0.86f, 1 - t);
+                var ink = new Color(.028f, .036f, .065f, .86f * (1-t));
+                Stroke(pivot, start-width, end+width, 3 * width, ink);
+                Stroke(pivot, start, end, 2 * width, light);
                 Stroke(pivot, start, end, width, Color.Lerp(light, Color.white, 0.35f * (1 - t)));
-                Stroke(pivot, end - 2 * width, end + 2 * width, 4 * width, light);
+                // Offset the pivot along the already rotated ray. Draw tapered sparks.
+                float size = width * (3 + 5 * Mathf.Sin(t * Mathf.PI));
+                var tip = pivot + Vector2.right * end;
+                for (int i = 0; i < 4; i++)
+                {
+                    float length = size * (i % 2 == 0 ? 1.25f : .72f);
+                    Stroke(tip, 0, length + width, 3 * width, ink);
+                    Stroke(tip, 0, length, 1.4f * width, light);
+                    Stroke(tip, 0, length * .50f, 2 * width, new Color(1, .96f, .8f, 1-t));
+                    // Compose in local coordinates so the centre remains at the tip.
+                    GUI.matrix = GUI.matrix * Matrix4x4.TRS(new Vector3(tip.x,tip.y,0),
+                        Quaternion.AngleAxis(90, Vector3.forward), Vector3.one)
+                        * Matrix4x4.Translate(new Vector3(-tip.x,-tip.y,0));
+                }
             }
             finally { GUI.matrix = original; GUI.color = tint; }
         }

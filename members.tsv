@@ -49,8 +49,6 @@ Context 属性 instance UnitAttributesManager
 物资 定点抛射中 instance Boolean
 物资 timer instance Single
 物资 Hit method0 Void
-钱 只表现不结算 instance Boolean
-钱 不找主角 instance Boolean
 道具碎片 只表现不结算 instance Boolean
 道具碎片 不找主角 instance Boolean
 书页 - type -

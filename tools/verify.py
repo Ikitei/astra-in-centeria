@@ -35,7 +35,7 @@ assert sdk == json.loads((root / "packages.lock.json").read_text())["dependencie
 with ZipFile(root / "astra-gi.zip") as bundle, ZipFile(root / "foundation/astra-gi.zip") as foundation:
     original = files(foundation)
     actual = files(bundle)
-    assert actual == original | {plugin + "AstraCinderia.dll", plugin + "astra-item.json", "licenses/AstraCinderia-LICENSE.txt"}
+    assert actual == original | {"packs/moves.astrapack", plugin + "AstraCinderia.dll", plugin + "astra-item.json", "licenses/AstraCinderia-LICENSE.txt"}
     for file in original - {manifest}:
         assert foundation.read(file) == bundle.read(file), file
     assert bundle.read(manifest) == (root / manifest).read_bytes()
@@ -54,7 +54,28 @@ with ZipFile(root / "astra-gi.zip") as bundle, ZipFile(root / "foundation/astra-
     assert data["target"]["steam_appid"] == marker["steam_appid"] == 3214610
     assert data["target"]["exe"] == "Cinderia.exe" and data["target"]["platforms"] == ["windows-x64"]
     assert data["launch"]["args"] == runner["launch"]["args"]
-    for part in ("files", "game_files", "config_writes"):
+    assert data["files"] == runner["files"] + [{"from":"packs/moves.astrapack","to":"${astra_pack_inbox}/"}]
+    import io, struct
+    with ZipFile(io.BytesIO(bundle.read("packs/moves.astrapack"))) as moves:
+        spec = tomllib.loads(moves.read("animpack.toml").decode())
+        pack = spec["animpack"]
+        assert pack["owner"] == "integration:"+identity and pack["games"] == [identity]
+        assert pack["version"] == version and pack["uid"] == identity+"/moves"
+        assert len(spec["clips"]) == len(spec["states"]) == 17
+        assert files(moves) == {"animpack.toml"} | {c["file"] for c in spec["clips"]}
+        for c in spec["clips"]:
+            assert c["name"] in spec["parameters"] and c["name"] in spec["states"]
+            raw = moves.read(c["file"])
+            magic, v, size, n = struct.unpack_from("<4sIII",raw)
+            assert (magic,v,size)==(b"glTF",2,len(raw))
+            doc=json.loads(raw[20:20+n])
+            assert len(doc["animations"][0]["channels"])==18
+            assert doc["buffers"][0]["byteLength"]==len(raw)-28-n
+            for view,acc in zip(doc["bufferViews"],doc["accessors"]):
+                if acc["type"]!="VEC4": continue
+                for q in struct.iter_unpack("<4f",raw[28+n+view["byteOffset"]:][:view["byteLength"]]):
+                    assert abs(sum(x*x for x in q)-1)<1e-5
+    for part in ("game_files", "config_writes"):
         assert data[part] == runner[part], part
     for entry in data["game_files"]:
         if "sha256" in entry:

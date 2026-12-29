@@ -19,6 +19,8 @@ cp "$BUILD/$NAME.dll" "$BUILD/astra-item.json" "$OUT/package/BepInEx/plugins/$NA
 cp astra-gi.toml "$OUT/package/"
 cp LICENSE "$OUT/package/licenses/$NAME-LICENSE.txt"
 
+python tools/moves.py "$OUT/package/packs/moves.astrapack"
+
 # Stock Git Bash includes unzip but may lack zip. Write a seekable archive in either case.
 (
   cd "$OUT/package"

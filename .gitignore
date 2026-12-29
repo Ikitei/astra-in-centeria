@@ -16,3 +16,6 @@ Il2Cpp*.dll
 Assembly-CSharp*.dll
 UnityEngine*.dll
 Unity.*.dll
+
+# Python animation generator
+__pycache__/
