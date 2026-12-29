@@ -1,6 +1,6 @@
 """Build original humanoid clips in VRM 1.0 coordinates (+Z forward)."""
 from math import sin, cos, pi, radians, ceil
-import json, struct, sys
+import hashlib, json, struct, sys
 from zipfile import ZipFile, ZipInfo
 from pathlib import Path
 
@@ -251,7 +251,7 @@ if __name__=="__main__":
     game="cinderia-companion.cinderia"
     lines=['[animpack]','name = "Cinderia • Ember Waltz"','kind = "vrm"',
            f'uid = "{game}/moves"',f'owner = "integration:{game}"',f'games = ["{game}"]',
-           'version = "0.2.7"','','[parameters]']
+           'version = "0.2.8"','','[parameters]']
     for key in ["in_battle","assisting","fetching","carrying","airborne",*["ci_"+n for n in durations]]:
         lines.append(f'{key} = {{type="bool", default=false}}')
     lines.append('speed = {type="float", default=0.0}')
@@ -265,3 +265,12 @@ if __name__=="__main__":
                       f"[states.{key}]",f'clip = "{key}"',f"[[states.{key}.transitions]]",
                       f'when = ["!{key}"]','to = "@default"',"[[any]]",f'id = "{key}-on"',f'when = ["{key}"]',f'to = "{key}"']
         z.writestr(ZipInfo("animpack.toml"),"\n".join(lines)+"\n")
+
+        # Catalogue bundle index is the last entry, excluding itself.
+        index = {}
+        for filename in sorted(z.namelist()):
+            data = z.read(filename)
+            index[filename] = dict(size=len(data),sha256="sha256:"+hashlib.sha256(data).hexdigest())
+        manifest = dict(format="astra.animpack",format_version=1,schema=5,kind="vrm",
+                        generator="AstraCinderia/tools/moves.py",files=index)
+        z.writestr(ZipInfo("astrachar.json"),json.dumps(manifest,sort_keys=True))

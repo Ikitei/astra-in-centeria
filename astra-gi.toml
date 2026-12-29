@@ -3,7 +3,7 @@ schema = 1
 [integration]
 id = "cinderia-companion.cinderia"
 name = "Astra for Cinderia"
-version = "0.2.7"
+version = "0.2.8"
 authors = ["Ikitei"]
 license = "MIT"
 repo = "https://github.com/Ikitei/astra-in-centeria"
@@ -58,3 +58,10 @@ set = { Port = "${bridge_port}", Token = "${bridge_token}" }
 [[files]]
 from = "packs/moves.astrapack"
 to = "${astra_pack_inbox}/"
+
+[[integration.content]]
+path = "packs/moves.astrapack"
+kind = "animations"
+title = "Cinderia Ember Waltz"
+credit = "Ikitei"
+licence = "MIT"
