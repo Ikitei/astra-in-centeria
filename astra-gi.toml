@@ -1,0 +1,56 @@
+schema = 1
+
+[integration]
+id = "cinderia-companion.cinderia"
+name = "Astra for Cinderia"
+version = "0.1.2"
+authors = ["cinderia-companion"]
+license = "MIT"
+repo = "https://github.com/cinderia-companion/AstraCinderia"
+
+[integration.loader]
+proxies = ["winhttp.dll"]
+
+[integration.capabilities]
+companion = ["presentation"]
+
+[integration.mods]
+loader = "bepinex5"
+chain = "${profile}/chain/Astra.Chain.dll"
+chain_config = "${profile}/chain/chain.ini"
+
+[target]
+steam_appid = 3214610
+exe = "Cinderia.exe"
+platforms = ["windows-x64"]
+anti_cheat = "none"
+
+[[files]]
+from = "BepInEx/core/**"
+to = "${profile}/BepInEx/core/"
+
+[[files]]
+from = "BepInEx/plugins/**"
+to = "${profile}/BepInEx/plugins/"
+
+[[files]]
+from = "chain/**"
+to = "${profile}/chain/"
+
+[[game_files]]
+from = "winhttp.dll"
+to = "${game}/winhttp.dll"
+sha256 = "8c6cdbc38836dee87e3368f5de1994d7c0ccebf29e4ce7aba3c0981f9375412c"
+
+[[game_files]]
+from = "doorstop_config.ini"
+to = "${game}/doorstop_config.ini"
+
+[launch]
+args = ["--doorstop-enabled", "true",
+        "--doorstop-target-assembly", "${profile}/BepInEx/core/BepInEx.Preloader.dll"]
+
+[[config_writes]]
+file = "${profile}/BepInEx/config/astra.unity-foundation.cfg"
+section = "Connection"
+set = { Port = "${bridge_port}", Token = "${bridge_token}" }
